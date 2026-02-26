@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 400px;
+      min-height: 500px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 0;
+    }
+    
+    .container {
+      background: white;
+      margin: 0;
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    
+    h1 {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 5px;
+    }
+    
+    .subtitle {
+      font-size: 12px;
+      color: #666;
+    }
+    
+    .step {
+      margin-bottom: 20px;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+    
+    .step-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .step-number {
+      background: #667eea;
+      color: white;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: bold;
+    }
+    
+    .upload-area {
+      border: 2px dashed #ccc;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: white;
+    }
+    
+    .upload-area:hover {
+      border-color: #667eea;
+      background: #f8f9ff;
+    }
+    
+    .upload-area.dragover {
+      border-color: #667eea;
+      background: #f0f3ff;
+    }
+    
+    input[type="file"] {
+      display: none;
+    }
+    
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 10px;
+    }
+    
+    button:hover:not(:disabled) {
+      background: #5568d3;
+    }
+    
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+    
+    .status {
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+    
+    .status.show {
+      display: block;
+    }
+    
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .status.info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+    
+    .extracted-data {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+      font-size: 11px;
+      font-family: 'Courier New', monospace;
+      margin-top: 10px;
+      display: none;
+    }
+    
+    .extracted-data.show {
+      display: block;
+    }
+    
+    .file-info {
+      display: none;
+      margin-top: 10px;
+      padding: 8px;
+      background: white;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #333;
+    }
+    
+    .file-info.show {
+      display: block;
+    }
+    
+    .loader {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 10px auto;
+      display: none;
+    }
+    
+    .loader.show {
+      display: block;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #e0e0e0;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+    
+    .progress-bar.show {
+      display: block;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      width: 0%;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🤖 AI PDF Form Filler</h1>
+      <p class="subtitle">Upload PDF → AI reads it → Auto-fill forms</p>
+    </div>
+    
+    <!-- Step 1: Upload PDF -->
+    <div class="step">
+      <div class="step-title">
+        <span class="step-number">1</span>
+        Upload PDF Document
+      </div>
+      <div class="upload-area" id="uploadArea">
+        <div style="font-size: 40px; margin-bottom: 10px;">📄</div>
+        <div style="font-size: 13px; color: #666;">
+          Click or drag & drop PDF here
+        </div>
+        <input type="file" id="pdfInput" accept=".pdf">
+      </div>
+      <div class="file-info" id="fileInfo"></div>
+    </div>
+    
+    <!-- Step 2: Extract Data -->
+    <div class="step">
+      <div class="step-title">
+        <span class="step-number">2</span>
+        Extract PDF Data
+      </div>
+      <button id="extractBtn" disabled>Extract Data with AI</button>
+      <div class="loader" id="loader"></div>
+      <div class="progress-bar" id="progressBar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="extracted-data" id="extractedData"></div>
+    </div>
+    
+    <!-- Step 3: Fill Form -->
+    <div class="step">
+      <div class="step-title">
+        <span class="step-number">3</span>
+        Auto-Fill Current Page
+      </div>
+      <button id="fillBtn" disabled>Fill Form Automatically</button>
+    </div>
+    
+    <!-- Status Messages -->
+    <div class="status" id="status"></div>
+  </div>
+  
+  <script src="pdf.min.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

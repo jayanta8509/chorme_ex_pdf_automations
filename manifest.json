@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "AI PDF Form Filler",
+  "version": "1.0",
+  "description": "Upload a PDF and let AI automatically fill web forms",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "favicon-16x16.png",
+      "32": "favicon-32x32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"]
+    }
+  ],
+  "icons": {
+    "16": "favicon-16x16.png",
+    "32": "favicon-32x32.png",
+    "48": "favicon-32x32.png",
+    "128": "favicon-32x32.png"
+  }
+}
